@@ -6,7 +6,7 @@ Assuming *configuration.xml* (see **[configuration](../README.md#configuration)*
  
  ```xml
 <xml>
-	<templating compilations_path="compilations" tags_path="application/taglib" templates_path="application/views" templates_extension="html"/>
+	<templating compilations_path="tests_support/runtime/compilations" tags_path="application/taglib" templates_path="application/views" templates_extension="html"/>
 </xml>
 ```
 
@@ -71,7 +71,7 @@ $wrapper = new Lucinda\Templating\Wrapper(simplexml_load_file("configuration.xml
 $html = $wrapper->compile("index", $data);
 ```
 
-First, ViewLanguage base template is compiled into PHP, results saved in a **compilations/index.php** file (in case it doesn't exist already). Simplified generated PHP, with internal PHP whitespace abbreviated, looks like this:
+First, ViewLanguage base template is compiled into PHP, results saved in a **tests_support/runtime/compilations/index.php** file (in case it doesn't exist already). Simplified generated PHP, with internal PHP whitespace abbreviated, looks like this:
 
 ```html
 <html>

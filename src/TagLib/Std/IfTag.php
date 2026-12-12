@@ -4,13 +4,13 @@ namespace Lucinda\Templating\TagLib\Std;
 
 use Lucinda\Templating\SystemTag;
 use Lucinda\Templating\StartEndTag;
-use Lucinda\Templating\ViewException;
+use Lucinda\Templating\Exceptions\ViewException;
 
 /**
  * Translates a conditional tag into a PHP if block
  *
- * The test attribute is required. Optional :elseif and :else declarations extend
- * the group before its single closing tag.
+ * The test attribute is required. Optional :elseif and :else declarations
+ * extend the group before its single closing tag.
  *
  * Tag syntax: <:if test="condition">body</:if>
  *
@@ -23,14 +23,18 @@ final class IfTag extends SystemTag implements StartEndTag
      *
      * Requires test, interpreted as a PHP condition.
      *
-     * @param array<string,string> $parameters Parsed declaration attributes keyed by name
+     * @param array<string, string> $parameters Parsed declaration attributes
+     * keyed by name
      * @return string PHP replacement for the opening or standalone declaration
-     * @throws ViewException If required attributes or expression syntax are invalid
+     * @throws ViewException If required attributes or expression syntax are
+     * invalid
      */
-    public function parseStartTag(array $parameters=[]): string
+    public function parseStartTag(array $parameters = []): string
     {
         $this->checkParameters($parameters, array("test"));
-        return '<?php if ('.$this->parseExpression($parameters['test']).') { ?>';
+        return '<?php if (' . $this->parseExpression(
+            $parameters['test']
+        ) . ') { ?>';
     }
 
     /**

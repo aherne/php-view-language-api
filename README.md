@@ -1,6 +1,9 @@
 # View Language API
 
-View Language is a PHP template compiler for HTML, console markup and other text. It combines template files with an application data array, translates expressions and tags into cached PHP, and returns the rendered string. Source maps keep template diagnostics separate from output.
+View Language is a PHP template compiler for HTML, console markup and other
+text. It combines template files with an application data array, translates
+expressions and tags into cached PHP, and returns the rendered string. Source
+maps keep template diagnostics separate from output.
 
 Table of contents:
 
@@ -19,19 +22,20 @@ Table of contents:
 
 ## About 
 
-The ViewLanguage syntax is inspired by JSP/JSTL and uses XML-like tags and expressions to separate application data from presentation:
+The ViewLanguage syntax is inspired by JSP/JSTL and uses XML-like tags and
+expressions to separate application data from presentation:
 
 - interfacing variables through **[expressions](docs/language.md#expressions)**.
 - interfacing logic (control structures and repeated template fragments) through **[tags](docs/language.md#tags)**
 
-![diagram](https://www.lucinda-framework.com/view-language-api.svg)
 
 In order to achieve its goals, following steps need to be observed:
 
 - **[configuration](#configuration)**: setting up an XML file where templating is configured
-- **[compilation](#compilation)**: using [Lucinda\Templating\Wrapper](https://github.com/aherne/php-view-language-api/blob/master/src/Wrapper.php) to read above XML and compile a template
+- **[compilation](#compilation)**: using [Lucinda\Templating\Wrapper](src/Wrapper.php) to read above XML and compile a template
 
-API is fully PSR-4 compliant, requiring only PHP 8.1+ and the SimpleXML extension. To quickly see how it works, check:
+API is fully PSR-4 compliant, requiring only PHP 8.1+ and the SimpleXML
+extension. To quickly see how it works, check:
 
 - **[installation](#installation)**: describes how to install API on your computer, in light of steps above
 - **[unit tests](#unit-tests)**: the API uses [UnitTest API](https://github.com/aherne/unit-testing) instead of PHPUnit for greater flexibility
@@ -39,6 +43,13 @@ API is fully PSR-4 compliant, requiring only PHP 8.1+ and the SimpleXML extensio
 - **[reference guide](docs/tags.md)**: shows list of tags that come with API
 
 ## Inputs and outputs
+
+Template failures use `Lucinda\Templating\Exceptions\ConfigurationException` and
+`Lucinda\Templating\Exceptions\ViewException`.
+
+
+![Template compilation.](docs/diagrams/readme-flow.svg)
+
 
 The public rendering entry point is `Lucinda\Templating\Wrapper`:
 
@@ -61,45 +72,56 @@ $output = $renderer->compile("greeting", ["name" => "Lucian"]);
 | Configuration failure | `ConfigurationException` for missing required XML configuration. |
 | Template failure | `ViewException` for expansion or rendering errors; `getSourceLocation()` exposes an available original file and line. |
 
-Expression values are raw by default. Enable `escape_expressions` for HTML escaping when appropriate. Literal line endings after generated directives are preserved; diagnostics add no text to the output. See [diagnostics](#debugging) for raw PHP and source-map behavior.
+Expression values are raw by default. Enable `escape_expressions` for HTML
+escaping when appropriate. Literal line endings after generated directives are
+preserved; diagnostics add no text to the output. See [diagnostics](#debugging)
+for raw PHP and source-map behavior.
 
 ## Configuration
 
 To configure this API you must have an XML with a **templating** tag inside:
 
 ```xml
+<application>
 <templating
     compilations_path="..."
     tags_path="..."
     templates_path="..."
     templates_extension="..."
     escape_expressions="..." />
+</application>
 ```
 
 Where:
 
-- **compilations_path**: (mandatory) path into which PHP compilations of ViewLanguage templates are saved 
+- **compilations_path**: (mandatory) path into which PHP tests_support/runtime/compilations of ViewLanguage templates are saved 
 - **tags_path**: (optional) path into which ViewLanguage tag libraries are located
 - **templates_path**: (optional) path into which templates are located
 - **templates_extension**: (mandatory) template file extension, without the dot.
 - **escape_expressions**: (optional) whether expression output should be HTML-escaped using `htmlspecialchars`. If not set, "false" is assumed!
 
-Template imports, namespace folders and user tag files are resolved inside their configured roots. The compiler rejects absolute paths, empty path segments and `..` traversal.
+Template imports, namespace folders and user tag files are resolved inside their
+configured roots. The compiler rejects absolute paths, empty path segments and
+`..` traversal.
 
 Example:
 
 ```xml
+<application>
 <templating
-    compilations_path="compilations"
+    compilations_path="var/compilations"
     tags_path="application/taglib"
     templates_path="application/views"
     templates_extension="html"
     escape_expressions="true"/>
+</application>
 ```
 
 ## Compilation
 
-Once you have completed step above, you need to instantiate [Lucinda\Templating\Wrapper](https://github.com/aherne/php-view-language-api/blob/master/src/Wrapper.php) in order to be able to compile templates later on:
+Once you have completed step above, you need to instantiate
+[Lucinda\Templating\Wrapper](src/Wrapper.php) in order to be able to compile
+templates later on:
 
 ```php
 $wrapper = new Lucinda\Templating\Wrapper(simplexml_load_file(XML_FILE_NAME));
@@ -114,7 +136,9 @@ Object has following method that can be used to compile one or more templates:
  
 ### How are templates compiled?
  
-As in any other templating language, compilation first traverses the tree of dependencies ever deeper and assembles result into a PHP file then renders text by binding it to application data. It thus involves following steps:
+As in any other templating language, compilation first traverses the tree of
+dependencies ever deeper and assembles result into a PHP file then renders text
+by binding it to application data. It thus involves following steps:
 
 - if a PHP compilation for *$template* argument exists, checks if elements referenced inside have changed since it was last updated. If it doesn't exist or it changed:
     - parses **[<import>](docs/tags.md#tag-import)** tags recursively (backing-up **[<escape>](docs/tags.md#tag-escape)** tag bodies in compilation file to be excluded from parsing) and appends results to compilation file
@@ -125,21 +149,44 @@ As in any other templating language, compilation first traverses the tree of dep
     - caches new compilation on disk along with a checksum of its parts (templates, tags) for future validations
 - in output buffer, loads compilation file, binds it to *$data* supplied by user and produces the rendered text
      
-PHP compilations are cached and reused while their dependencies, compiler settings and source maps remain valid. Expansion and translation run only when rebuilding is required.
+PHP tests_support/runtime/compilations are cached and reused while their
+dependencies, compiler settings and source maps remain valid. Expansion and
+translation run only when rebuilding is required.
 
 ### Debugging
 
-The compiler preserves the original file and line while expanding imports, user tags, escaped sections, system tags and expressions. Template-language errors include the location of the failing construct. `ViewException::getSourceLocation()` returns that location as `['source' => $file, 'line' => $line]`, or `null` when unavailable.
+The compiler preserves the original file and line while expanding imports, user
+tags, escaped sections, system tags and expressions. Template-language errors
+include the location of the failing construct.
+`ViewException::getSourceLocation()` returns that location as `['source' =>
+$file, 'line' => $line]`, or `null` when unavailable.
 
-Each compiled PHP file has a separate `.map.json` file containing its source map. `SourceMapBuilder` creates the correspondence from the final document; `SourceMapStorage` owns serialization and cache validation. `SourceMap` itself holds and exposes only source locations. PHP syntax errors and runtime warnings/errors are wrapped in a `ViewException` with the mapped template or tag location and the original throwable as its previous exception. For exceptions thrown by helper functions, the renderer also checks the stack for the compiled template's call site.
+Each compiled PHP file has a separate `.map.json` file containing its source
+map. `SourceMapBuilder` creates the correspondence from the final document;
+`SourceMapStorage` owns serialization and cache validation. `SourceMap` itself
+holds and exposes only source locations. PHP syntax errors and runtime
+warnings/errors are wrapped in a `ViewException` with the mapped template or tag
+location and the original throwable as its previous exception. For exceptions
+thrown by helper functions, the renderer also checks the stack for the compiled
+template's call site.
 
-Literal PHP maps to its original lines. PHP generated from a directive maps to the directive's starting line. Separate PHP blocks are laid out on separate generated lines using whitespace inside PHP, so adjacent inline expressions can be distinguished without adding rendered whitespace.
+Literal PHP maps to its original lines. PHP generated from a directive maps to
+the directive's starting line. Separate PHP blocks are laid out on separate
+generated lines using whitespace inside PHP, so adjacent inline expressions can
+be distinguished without adding rendered whitespace.
 
-Literal line endings after generated expressions and system tags are preserved; raw PHP closing tags retain PHP's native newline consumption. Whitespace on lines containing control tags remains part of the template.
+Literal line endings after generated expressions and system tags are preserved;
+raw PHP closing tags retain PHP's native newline consumption. Whitespace on
+lines containing control tags remains part of the template.
 
-No diagnostic comments are inserted into the output, and ordinary template comments and literal text are preserved. The former `debug` option has no effect; source diagnostics are always available.
+No diagnostic comments are inserted into the output, and ordinary template
+comments and literal text are preserved. The former `debug` option has no
+effect; source diagnostics are always available.
 
-Maps contain a format version, a compilation hash and the compiler configuration identity. Existing compilations without a valid matching map are rebuilt automatically. Deploy or clear the compiled PHP, map and dependency checksum together.
+Maps contain a format version, a compilation hash and the compiler configuration
+identity. Existing tests_support/runtime/compilations without a valid matching
+map are rebuilt automatically. Deploy or clear the compiled PHP, map and
+dependency checksum together.
 
 ## Class responsibilities
 
@@ -161,15 +208,21 @@ Maps contain a format version, a compilation hash and the compiler configuration
 | `SystemTag` / `SystemTagParser` | Shared standard-tag operations and structured translation. |
 | `TagLib\Std` classes | One PHP control-flow or variable operation per tag. |
 | `StartTag` / `StartEndTag` | Contracts for opening and closing tag translation. |
-| `ConfigurationException` / `ViewException` | Configuration and source-aware template failures. |
+| `Exceptions\ConfigurationException` / `Exceptions\ViewException` | Configuration and source-aware template failures. |
 
-Concrete implementation classes are final unless they have an explicit extension role. `ExpressionParser` supports `TagExpressionParser`, `Wrapper` retains its protected `bind()` hook, and `SystemTag` is the abstract base for standard tag operations.
+Concrete implementation classes are final unless they have an explicit extension
+role. `ExpressionParser` supports `TagExpressionParser`, `Wrapper` retains its
+protected `bind()` hook, and `SystemTag` is the abstract base for standard tag
+operations.
 
-Path resolution, map construction, map storage and source-context lookup are instance operations. Their cooperating methods have no static call chain. Per-compilation state is held by instances.
+Path resolution, map construction, map storage and source-context lookup are
+instance operations. Their cooperating methods have no static call chain.
+Per-compilation state is held by instances.
 
 ## API naming changes
 
-This development revision uses descriptive getter and operation names. Custom integrations using these lower-level methods must update their calls:
+This development revision uses descriptive getter and operation names. Custom
+integrations using these lower-level methods must update their calls:
 
 | Previous call | Current call |
 | --- | --- |
@@ -185,17 +238,22 @@ This development revision uses descriptive getter and operation names. Custom in
 | `SourceContext::fromCompiledLine()` / `SourceContext::getSourceLocation()` | `$sourceContext->getSourceLocation()` on a `SourceContext` instance. |
 | `NamespaceTag::get()` | `NamespaceTag::getTagLibraryPath()` |
 
-`SourceDocument::layoutPhp()` is now a private compiler operation in `ViewLanguageParser`; document transformations no longer own PHP layout. The rendering entry point `Wrapper::compile()` retains its signature.
+`SourceDocument::layoutPhp()` is now a private compiler operation in
+`ViewLanguageParser`; document transformations no longer own PHP layout. The
+rendering entry point `Wrapper::compile()` retains its signature.
 
 ## Installation
 
-First choose a folder where API will be installed then write this command there using console:
+First choose a folder where API will be installed then write this command there
+using console:
 
 ```console
 composer require lucinda/view-language
 ```
 
-Then create a *configuration.xml* file holding configuration settings (see [configuration](#configuration) above) and a *index.php* file in project root with following code:
+Then create a *configuration.xml* file holding configuration settings (see
+[configuration](#configuration) above) and a *index.php* file in project root
+with following code:
 
 ```php
 require(__DIR__."/vendor/autoload.php");
@@ -215,10 +273,9 @@ Where:
     - file it points to must have *templates_extension* (see **[configuration](#configuration)**)
     - because of above, must not include extension
 - USER_DATA is a list of values from back-end to be accessed in template, obeying following rules:
-	- must be an array
-	- entry keys must be strings or integers (the usual PHP requirements)
-	- entry values must be scalars or arrays
-	- if array is multidimensional, keys and values in siblings must obey same rules as above
+- must be an array - entry keys must be strings or integers (the usual PHP
+requirements) - entry values must be scalars or arrays - if array is
+multidimensional, keys and values in siblings must obey same rules as above
 
 To display results:
 
@@ -231,10 +288,10 @@ echo $html;
 
 For tests and examples, check following files/folders in API sources:
 
-- [test.php](https://github.com/aherne/php-view-language-api/blob/master/test.php): runs unit tests in console.
-- [unit-tests.xml](https://github.com/aherne/php-view-language-api/blob/master/unit-tests.xml): configures source and test namespaces for the UnitTest runner.
-- [tests](https://github.com/aherne/php-view-language-api/tree/v3.0.0/tests): unit tests for classes from [src](https://github.com/aherne/php-view-language-api/tree/v3.0.0/src) folder.
-- [phpstan.neon](https://github.com/aherne/php-view-language-api/blob/master/phpstan.neon): configures static analysis for `src`.
+- [test.php](test.php): runs unit tests in console.
+- [tests_config/unit-tests.xml](tests_config/unit-tests.xml): configures source and test namespaces for the UnitTest runner.
+- [tests](tests): unit tests for classes from [src](src) folder.
+- [tests_config/phpstan.neon](tests_config/phpstan.neon): configures static analysis for `src`.
 
 Run unit tests:
 
@@ -245,13 +302,16 @@ composer test
 Run static analysis:
 
 ```console
-composer analyse
+vendor/bin/phpstan analyse -c tests_config/phpstan.neon
 ```
 
 ## Examples
 
-See the [complete templating example](docs/examples.md) for imports, iteration, user tags, application data and the rendered result.
+See the [complete templating example](docs/examples.md) for imports, iteration,
+user tags, application data and the rendered result.
 
 ## Reference Guide
 
-See the [language guide](docs/language.md) for expressions and tag libraries, and the [tag reference](docs/tags.md) for the attributes and PHP translation of each built-in tag.
+See the [language guide](docs/language.md) for expressions and tag libraries,
+and the [tag reference](docs/tags.md) for the attributes and PHP translation of
+each built-in tag.

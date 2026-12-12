@@ -10,6 +10,10 @@ final class ElseifTagTest
     public function parseStartTag()
     {
         $object = new ElseifTag();
-        return new Result($object->parseStartTag(["test"=>'${asd}==1'])=='<?php } else if ($asd==1) { ?>');
+        return new Result(
+            $object->parseStartTag(
+                ["test" => '${asd}==1']
+            ) == '<?php } else if ($asd==1) { ?>'
+        );
     }
 }

@@ -10,13 +10,23 @@ final class ViewLanguageParserTest
 {
     public function compile()
     {
-        $object = new ViewLanguageParser(__DIR__."/views", "html", dirname(__DIR__)."/compilations", __DIR__."/tags");
+        $object = new ViewLanguageParser(
+            dirname(__DIR__) . '/tests_config/views',
+            "html",
+            dirname(__DIR__) . '/tests_support/runtime/compilations',
+            dirname(__DIR__) . '/tests_config/tags'
+        );
         $path = $object->compile("test");
         $php = file_get_contents($path);
         $offset = strpos($php, 'echo $user;');
         $line = 1 + substr_count(substr($php, 0, $offset), "\n");
-        return new Result(!str_contains($php, '<!--') && (new SourceContext())->getSourceLocation($path, $line) === [
-            'source'=>__DIR__.'/views/test.html', 'line'=>4
+        return new Result(!str_contains(
+            $php,
+            '<!--'
+        ) && (new SourceContext())->getSourceLocation($path, $line) === [
+            'source' => dirname(
+                __DIR__
+            ) . '/tests_config/views/test.html', 'line' => 4
         ]);
     }
 }

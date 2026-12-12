@@ -2,6 +2,9 @@
 
 namespace Lucinda\Templating;
 
+use Lucinda\Templating\Exceptions\ConfigurationException;
+use Lucinda\Templating\Exceptions\ExecutionException;
+use Lucinda\Templating\Exceptions\ViewException;
 use Lucinda\Templating\History\SourceContext;
 
 /**
@@ -104,10 +107,13 @@ class Wrapper
         $this->templatesExtension = (string) $xml["templates_extension"];
         if (!$this->templatesExtension) {
             throw new ConfigurationException(
-                "Attribute 'templates_extension' is mandatory for 'templating' tag"
+                "Attribute 'templates_extension' is mandatory for " .
+                    "'templating' tag"
             );
         }
-        $this->escapeExpressions = ((string) $xml["escape_expressions"]==="true" || (string) $xml["escape_expressions"]==="1");
+        $this->escapeExpressions = ((string) $xml["escape_expressions"]
+            === "true"
+            || (string) $xml["escape_expressions"] === "1");
     }
 
     /**
@@ -129,8 +135,13 @@ class Wrapper
     public function compile(string $viewFile, array $data): string
     {
         // gets view file
-        if ($this->templatesFolder && str_starts_with($viewFile, $this->templatesFolder)) {
-            $viewFile = substr($viewFile, strlen($this->templatesFolder)+1);
+        if (
+            $this->templatesFolder && str_starts_with(
+                $viewFile,
+                $this->templatesFolder
+            )
+        ) {
+            $viewFile = substr($viewFile, strlen($this->templatesFolder) + 1);
         }
         $viewFile = $this->pathResolver->normalize($viewFile);
 
@@ -189,15 +200,21 @@ class Wrapper
      * @return void
      * @throws \Throwable If PHP parsing, execution or an enabled warning fails
      */
-    private function includeCompilation(string $compilationFile, array $data): void
-    {
+    private function includeCompilation(
+        string $compilationFile,
+        array $data
+    ): void {
         set_error_handler(
             function (int $severity, string $message, string $file, int $line) {
                 if (!(error_reporting() & $severity)) {
                     return false;
                 }
                 throw new ExecutionException(
-                    $message, 0, $severity, $file, $line
+                    $message,
+                    0,
+                    $severity,
+                    $file,
+                    $line
                 );
             }
         );
@@ -224,18 +241,34 @@ class Wrapper
      * @return ViewException Rendering failure with available original source
      * context
      */
-    private function createRuntimeException(string $compilationFile, \Throwable $previous): ViewException
-    {
-        $message = "Error while rendering compiled view: ".$previous->getMessage();
-        $frames = [["file"=>$previous->getFile(), "line"=>$previous->getLine()], ...$previous->getTrace()];
+    private function createRuntimeException(
+        string $compilationFile,
+        \Throwable $previous
+    ): ViewException {
+        $message = "Error while rendering compiled view: "
+            . $previous->getMessage();
+        $frames = [
+            ["file" => $previous->getFile(), "line" => $previous->getLine()],
+            ...$previous->getTrace()
+        ];
         foreach ($frames as $frame) {
-            if (!isset($frame["file"], $frame["line"])
-                || $this->pathResolver->normalize(realpath($frame["file"]) ?: $frame["file"])
-                    !== $this->pathResolver->normalize(realpath($compilationFile) ?: $compilationFile)) {
+            if (
+                !isset($frame["file"], $frame["line"])
+                || $this->pathResolver->normalize(
+                    realpath($frame["file"]) ?: $frame["file"]
+                )
+                    !== $this->pathResolver->normalize(
+                        realpath($compilationFile) ?: $compilationFile
+                    )
+            ) {
                 continue;
             }
-            $context = $this->sourceContext->getSourceLocation($compilationFile, $frame["line"]);
-            $message .= " (compiled: ".$compilationFile.":".$frame["line"].")";
+            $context = $this->sourceContext->getSourceLocation(
+                $compilationFile,
+                $frame["line"]
+            );
+            $message .= " (compiled: " . $compilationFile . ":"
+                . $frame["line"] . ")";
             return new ViewException($message, 0, $previous, $context);
         }
         return new ViewException($message, 0, $previous);

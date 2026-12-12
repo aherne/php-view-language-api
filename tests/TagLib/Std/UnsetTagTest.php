@@ -10,6 +10,8 @@ final class UnsetTagTest
     public function parseStartTag()
     {
         $object = new UnsetTag();
-        return new Result($object->parseStartTag(["var"=>'x'])=='<?php unset($x); ?>');
+        return new Result(
+            $object->parseStartTag(["var" => 'x']) == '<?php unset($x); ?>'
+        );
     }
 }

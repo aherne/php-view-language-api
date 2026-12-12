@@ -1,6 +1,6 @@
 <?php
 
-namespace Test\Lucinda\Templating;
+namespace Test\Lucinda\Templating\Exceptions;
 
 final class ConfigurationExceptionTest
 {

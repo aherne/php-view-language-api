@@ -1,6 +1,6 @@
-compilations
+tests_support/runtime/compilations
 vendor
-tests/empty.txt
+tests_config/empty.txt
 .idea
 .settings
 .buildpath

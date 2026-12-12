@@ -2,12 +2,15 @@
 
 namespace Lucinda\Templating;
 
+use Lucinda\Templating\Exceptions\ViewException;
+
 /**
  * Represents a filesystem file used by template compilation
  *
- * The file path is held privately. The instance reads template bytes, writes PHP or
- * metadata while creating missing parent folders, and exposes existence and
- * modification time for dependency validation. It does not parse template content.
+ * The file path is held privately. The instance reads template bytes, writes
+ * PHP or metadata while creating missing parent folders, and exposes existence
+ * and modification time for dependency validation. It does not parse template
+ * content.
  *
  * @see ViewCompilation
  */
@@ -21,7 +24,8 @@ final class File
     /**
      * Associates this file instance with a filesystem path
      *
-     * @param string $name Relative or absolute file path used by subsequent operations
+     * @param string $name Relative or absolute file path used by subsequent
+     * operations
      */
     public function __construct(string $name)
     {
@@ -42,7 +46,7 @@ final class File
             $parts = explode("/", $folder);
             $folder = "";
             foreach ($parts as $component) {
-                $folder .= $component."/";
+                $folder .= $component . "/";
                 if (!file_exists($folder)) {
                     mkdir($folder);
                 }
@@ -50,7 +54,9 @@ final class File
         }
         $response = file_put_contents($this->filePath, $content);
         if ($response === false) {
-            throw new ViewException("Could not write compilation: ".$this->filePath);
+            throw new ViewException(
+                "Could not write compilation: " . $this->filePath
+            );
         }
     }
 
@@ -79,7 +85,8 @@ final class File
     /**
      * Gets the file's last modification timestamp for dependency comparisons
      *
-     * PHP metadata failures follow the caller's configured warning-handler policy.
+     * PHP metadata failures follow the caller's configured warning-handler
+     * policy.
      *
      * @return int Unix timestamp reported by the filesystem on success
      */

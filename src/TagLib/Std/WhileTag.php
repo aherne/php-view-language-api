@@ -4,13 +4,13 @@ namespace Lucinda\Templating\TagLib\Std;
 
 use Lucinda\Templating\SystemTag;
 use Lucinda\Templating\StartEndTag;
-use Lucinda\Templating\ViewException;
+use Lucinda\Templating\Exceptions\ViewException;
 
 /**
  * Translates a conditional loop into a PHP while block
  *
- * The required test condition is translated into PHP and reevaluated before each
- * iteration. The closing tag terminates the loop body.
+ * The required test condition is translated into PHP and reevaluated before
+ * each iteration. The closing tag terminates the loop body.
  *
  * Tag syntax: <:while test="condition">body</:while>
  *
@@ -23,14 +23,18 @@ final class WhileTag extends SystemTag implements StartEndTag
      *
      * Requires test, interpreted as the loop continuation condition.
      *
-     * @param array<string,string> $parameters Parsed declaration attributes keyed by name
+     * @param array<string, string> $parameters Parsed declaration attributes
+     * keyed by name
      * @return string PHP replacement for the opening or standalone declaration
-     * @throws ViewException If required attributes or expression syntax are invalid
+     * @throws ViewException If required attributes or expression syntax are
+     * invalid
      */
-    public function parseStartTag(array $parameters=[]): string
+    public function parseStartTag(array $parameters = []): string
     {
         $this->checkParameters($parameters, array("test"));
-        return '<?php while ('.$this->parseExpression($parameters['test']).') { ?>';
+        return '<?php while (' . $this->parseExpression(
+            $parameters['test']
+        ) . ') { ?>';
     }
 
     /**

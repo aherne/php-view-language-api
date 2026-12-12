@@ -3,12 +3,13 @@
 namespace Lucinda\Templating\History;
 
 use Lucinda\Templating\File;
-use Lucinda\Templating\ViewException;
+use Lucinda\Templating\Exceptions\ViewException;
 
 /**
  * Persists source maps and verifies their association with compiled PHP
  *
- * Maps are stored beside PHP compilations in JSON files with a .map.json
+ * Maps are stored beside PHP tests_support/runtime/compilations in JSON files
+ * with a .map.json
  * suffix.
  * Loading checks the metadata format, PHP content hash, optional configuration
  * identity and location entries before constructing a SourceMap. Missing or
@@ -47,18 +48,24 @@ final class SourceMapStorage
      * @throws ViewException If the metadata file cannot be written
      * @throws \JsonException If map metadata cannot be encoded as JSON
      */
-    public function save(SourceMap $sourceMap, string $compiledFile, string $php, string $configuration): void
-    {
+    public function save(
+        SourceMap $sourceMap,
+        string $compiledFile,
+        string $php,
+        string $configuration
+    ): void {
         try {
-            (new File($compiledFile.".map.json"))->setContents(json_encode([
-                "version"=>self::VERSION,
-                "hash"=>hash("sha256", $php),
-                "configuration"=>$configuration,
-                "lines"=>$sourceMap->getSourceLocations()
+            (new File($compiledFile . ".map.json"))->setContents(json_encode([
+                "version" => self::VERSION,
+                "hash" => hash("sha256", $php),
+                "configuration" => $configuration,
+                "lines" => $sourceMap->getSourceLocations()
             ], JSON_THROW_ON_ERROR));
         } catch (\JsonException $error) {
             throw new ViewException(
-                'Cannot encode template source map', 0, $error
+                'Cannot encode template source map',
+                0,
+                $error
             );
         }
     }
@@ -73,30 +80,40 @@ final class SourceMapStorage
      * @return SourceMap|null Valid map, or null for missing, unreadable,
      * invalid or mismatched metadata
      */
-    public function load(string $compiledFile, ?string $configuration = null): ?SourceMap
-    {
-        if (!is_file($compiledFile) || !is_file($compiledFile.".map.json")) {
+    public function load(
+        string $compiledFile,
+        ?string $configuration = null
+    ): ?SourceMap {
+        if (!is_file($compiledFile) || !is_file($compiledFile . ".map.json")) {
             return null;
         }
-        $contents = file_get_contents($compiledFile.".map.json");
+        $contents = file_get_contents($compiledFile . ".map.json");
         if ($contents === false) {
             return null;
         }
         $data = json_decode($contents, true);
-        if (!is_array($data) || ($data["version"] ?? null) !== self::VERSION
+        if (
+            !is_array($data) || ($data["version"] ?? null) !== self::VERSION
             || ($data["hash"] ?? null) !== hash_file("sha256", $compiledFile)
-            || ($configuration !== null && ($data["configuration"] ?? null) !== $configuration)
-            || !is_array($data["lines"] ?? null)) {
+            || ($configuration !== null
+            && ($data["configuration"] ?? null) !== $configuration)
+            || !is_array($data["lines"] ?? null)
+        ) {
             return null;
         }
         $sourceLocationsByCompiledLine = [];
-        foreach ($data["lines"] as $line=>$location) {
-            if (!is_int($line) || $line < 1 || !is_array($location)
+        foreach ($data["lines"] as $line => $location) {
+            if (
+                !is_int($line) || $line < 1 || !is_array($location)
                 || !is_string($location["source"] ?? null)
-                || !is_int($location["line"] ?? null) || $location["line"] < 1) {
+                || !is_int($location["line"] ?? null) || $location["line"] < 1
+            ) {
                 return null;
             }
-            $sourceLocationsByCompiledLine[$line] = ["source"=>$location["source"], "line"=>$location["line"]];
+            $sourceLocationsByCompiledLine[$line] = [
+                "source" => $location["source"],
+                "line" => $location["line"]
+            ];
         }
         return new SourceMap($sourceLocationsByCompiledLine);
     }

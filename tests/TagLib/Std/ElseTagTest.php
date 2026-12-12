@@ -10,6 +10,6 @@ final class ElseTagTest
     public function parseStartTag()
     {
         $object = new ElseTag();
-        return new Result($object->parseStartTag()=='<?php } else { ?>');
+        return new Result($object->parseStartTag() == '<?php } else { ?>');
     }
 }

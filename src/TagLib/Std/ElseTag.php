@@ -8,8 +8,9 @@ use Lucinda\Templating\SystemTag;
 /**
  * Translates the fallback branch of an open conditional into PHP
  *
- * The parser requires an open :if block. The generated text closes the preceding
- * branch and opens its fallback branch; the final :if closing tag ends the group.
+ * The parser requires an open :if block. The generated text closes the
+ * preceding branch and opens its fallback branch; the final :if closing tag
+ * ends the group.
  *
  * Tag syntax: <:else>body</:if>
  *
@@ -22,10 +23,11 @@ final class ElseTag extends SystemTag implements StartTag
      *
      * Attributes are unused by the fallback branch.
      *
-     * @param array<string,string> $parameters Parsed declaration attributes keyed by name
+     * @param array<string, string> $parameters Parsed declaration attributes
+     * keyed by name
      * @return string PHP replacement for the opening or standalone declaration
      */
-    public function parseStartTag(array $parameters=[]): string
+    public function parseStartTag(array $parameters = []): string
     {
         return '<?php } else { ?>';
     }

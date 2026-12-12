@@ -10,13 +10,17 @@ final class IfTagTest
     public function parseStartTag()
     {
         $object = new IfTag();
-        return new Result($object->parseStartTag(["test"=>'${asd} == 1'])=='<?php if ($asd == 1) { ?>');
+        return new Result(
+            $object->parseStartTag(
+                ["test" => '${asd} == 1']
+            ) == '<?php if ($asd == 1) { ?>'
+        );
     }
 
 
     public function parseEndTag()
     {
         $object = new IfTag();
-        return new Result($object->parseEndTag()=='<?php } ?>');
+        return new Result($object->parseEndTag() == '<?php } ?>');
     }
 }

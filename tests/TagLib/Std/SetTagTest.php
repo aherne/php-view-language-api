@@ -10,6 +10,10 @@ final class SetTagTest
     public function parseStartTag()
     {
         $object = new SetTag();
-        return new Result($object->parseStartTag(["var"=>'x', "val"=>"y"])=='<?php $x = \'y\'; ?>');
+        return new Result(
+            $object->parseStartTag(
+                ["var" => 'x', "val" => "y"]
+            ) == '<?php $x = \'y\'; ?>'
+        );
     }
 }

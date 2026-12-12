@@ -10,6 +10,6 @@ final class BreakTagTest
     public function parseStartTag()
     {
         $object = new BreakTag();
-        return new Result($object->parseStartTag()=='<?php break; ?>');
+        return new Result($object->parseStartTag() == '<?php break; ?>');
     }
 }

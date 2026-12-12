@@ -10,6 +10,6 @@ final class ContinueTagTest
     public function parseStartTag()
     {
         $object = new ContinueTag();
-        return new Result($object->parseStartTag()=='<?php continue; ?>');
+        return new Result($object->parseStartTag() == '<?php continue; ?>');
     }
 }

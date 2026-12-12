@@ -11,21 +11,21 @@ final class FileTest
 
     public function __construct()
     {
-        $this->object = new File(__DIR__."/test.txt");
+        $this->object = new File(dirname(__DIR__) . '/tests_config/test.txt');
     }
 
     public function setContents()
     {
         $this->object->setContents("asdf");
-        $emptyFile = new File(__DIR__."/empty.txt");
+        $emptyFile = new File(dirname(__DIR__) . '/tests_config/empty.txt');
         $emptyFile->setContents("");
-        return new Result($emptyFile->getContents()==="");
+        return new Result($emptyFile->getContents() === "");
     }
 
 
     public function getContents()
     {
-        return new Result($this->object->getContents()=="asdf");
+        return new Result($this->object->getContents() == "asdf");
     }
 
 
@@ -37,6 +37,6 @@ final class FileTest
 
     public function getModificationTime()
     {
-        return new Result($this->object->getModificationTime()==time());
+        return new Result($this->object->getModificationTime() == time());
     }
 }

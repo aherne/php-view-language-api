@@ -2,11 +2,13 @@
 
 namespace Lucinda\Templating;
 
+use Lucinda\Templating\Exceptions\ViewException;
+
 /**
  * Defines translation of a tag's opening or standalone declaration into PHP
  *
- * Implementations receive attributes indexed by name and return replacement text.
- * Tags that also require a closing declaration implement StartEndTag.
+ * Implementations receive attributes indexed by name and return replacement
+ * text. Tags that also require a closing declaration implement StartEndTag.
  *
  * @see StartEndTag
  * @see SystemTagParser
@@ -20,5 +22,5 @@ interface StartTag
      * @return string Replacement PHP or template text
      * @throws ViewException If the declaration's attributes are invalid
      */
-    public function parseStartTag(array $parameters=[]): string;
+    public function parseStartTag(array $parameters = []): string;
 }

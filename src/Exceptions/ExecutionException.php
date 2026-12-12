@@ -1,6 +1,6 @@
 <?php
 
-namespace Lucinda\Templating;
+namespace Lucinda\Templating\Exceptions;
 
 /**
  * Captures an enabled PHP warning raised while executing a template.

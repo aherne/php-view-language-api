@@ -10,13 +10,17 @@ final class WhileTagTest
     public function parseStartTag()
     {
         $object = new WhileTag();
-        return new Result($object->parseStartTag(["test"=>'${asd} == 1'])=='<?php while ($asd == 1) { ?>');
+        return new Result(
+            $object->parseStartTag(
+                ["test" => '${asd} == 1']
+            ) == '<?php while ($asd == 1) { ?>'
+        );
     }
 
 
     public function parseEndTag()
     {
         $object = new WhileTag();
-        return new Result($object->parseEndTag()=='<?php } ?>');
+        return new Result($object->parseEndTag() == '<?php } ?>');
     }
 }

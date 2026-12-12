@@ -10,7 +10,11 @@ final class AttributesParserTest
     public function parse()
     {
         $object = new AttributesParser();
-        return new Result($object->parse('asd="fgh" qwe="rty" empty=""')==["asd"=>"fgh", "qwe"=>"rty", "empty"=>""]);
+        return new Result(
+            $object->parse(
+                'asd="fgh" qwe="rty" empty=""'
+            ) == ["asd" => "fgh", "qwe" => "rty", "empty" => ""]
+        );
     }
 
     public function parseInvalid()
@@ -19,8 +23,10 @@ final class AttributesParserTest
             $object = new AttributesParser();
             $object->parse("asd='fgh'");
             return new Result(false);
-        } catch (\Lucinda\Templating\ViewException $e) {
-            return new Result(str_contains($e->getMessage(), "Invalid attributes"));
+        } catch (\Lucinda\Templating\Exceptions\ViewException $e) {
+            return new Result(
+                str_contains($e->getMessage(), "Invalid attributes")
+            );
         }
     }
 }

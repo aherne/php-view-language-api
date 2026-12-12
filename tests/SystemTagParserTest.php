@@ -3,8 +3,9 @@
 namespace Test\Lucinda\Templating;
 
 use Lucinda\Templating\SystemTagParser;
-use Lucinda\Templating\ViewException;
+use Lucinda\Templating\Exceptions\ViewException;
 use Lucinda\UnitTest\Result;
+use Lucinda\Templating\History\SourceDocument;
 
 final class SystemTagParserTest
 {
@@ -14,13 +15,28 @@ final class SystemTagParserTest
 
         $object = new SystemTagParser();
 
-        $results[] = new Result($object->parse('asd <:set var="zxc" val="vbn"/> fgh') == "asd <?php \$zxc = 'vbn'; ?> fgh", "start tag test");
-        $results[] = new Result($object->parse('asd <:foreach var="${data.users}" val="user">${user}</:foreach> fgh') == 'asd <?php foreach ($data["users"] as $user) { ?>${user}<?php } ?> fgh', "start end tag test");
+        $results[] = new Result(
+            $object->parse(
+                'asd <:set var="zxc" val="vbn"/> fgh'
+            ) == "asd <?php \$zxc = 'vbn'; ?> fgh",
+            "start tag test"
+        );
+        $results[] = new Result(
+            $object->parse(
+                'asd <:foreach var="${data.users}" ' .
+                    'val="user">${user}</:foreach> fgh'
+            ) == 'asd <?php foreach ($data["users"] as $user) { ' .
+                '?>${user}<?php } ?> fgh',
+            "start end tag test"
+        );
         try {
             $object->parse("<:unknown/>");
             $results[] = new Result(false, "unknown tag test");
         } catch (ViewException $e) {
-            $results[] = new Result($e->getMessage()=="System tag not found: :unknown", "unknown tag test");
+            $results[] = new Result(
+                $e->getMessage() == "System tag not found: :unknown",
+                "unknown tag test"
+            );
         }
 
         return $results;
@@ -38,12 +54,15 @@ final class SystemTagParserTest
             "<:else>" => "must follow an open ':if' tag"
         ];
 
-        foreach ($cases as $template=>$message) {
+        foreach ($cases as $template => $message) {
             try {
                 $object->parse($template);
                 $results[] = new Result(false, $template);
             } catch (ViewException $e) {
-                $results[] = new Result(str_contains($e->getMessage(), $message), $template);
+                $results[] = new Result(
+                    str_contains($e->getMessage(), $message),
+                    $template
+                );
             }
         }
 
@@ -52,10 +71,17 @@ final class SystemTagParserTest
     public function parseDocument()
     {
         try {
-            (new SystemTagParser())->parseDocument(new \Lucinda\Templating\History\SourceDocument("line\n<:unknown/>", 'system.tpl'));
+            (new SystemTagParser())->parseDocument(
+                new SourceDocument("line\n<:unknown/>", 'system.tpl')
+            );
             return new Result(false);
         } catch (ViewException $e) {
-            return new Result($e->getSourceLocation() === ['source'=>'system.tpl', 'line'=>2]);
+            return new Result(
+                $e->getSourceLocation() === [
+                    'source' => 'system.tpl',
+                    'line' => 2
+                ]
+            );
         }
     }
 }

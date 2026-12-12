@@ -2,7 +2,11 @@
     "name": "lucinda/view-language",
     "type": "library",
     "description": "High performance view templating API  for PHP applications using tags & expressions inspired by Java JSTL and C Compiler",
-    "keywords": ["templating","views","jstl"],
+    "keywords": [
+        "templating",
+        "views",
+        "jstl"
+    ],
     "homepage": "https://github.com/aherne/php-view-language-api",
     "license": "MIT",
     "require": {
@@ -10,18 +14,19 @@
         "ext-SimpleXML": "*"
     },
     "require-dev": {
-    	"lucinda/unit-testing": "^2.0",
+        "lucinda/unit-testing": "^2.0",
         "phpstan/phpstan": "^1.12"
     },
     "scripts": {
         "test": "php test.php",
-        "analyse": "phpstan analyse"
+        "analyse": "phpstan analyse -c tests_config/phpstan.neon"
     },
     "autoload": {
-    	"psr-4": {
-        	"Lucinda\\Templating\\": "src/",
-            "Test\\Lucinda\\Templating\\": "tests/"
-    	}
+        "psr-4": {
+            "Lucinda\\Templating\\": "src/",
+            "Test\\Lucinda\\Templating\\": "tests/",
+            "Test\\Lucinda\\Templating\\Support\\": "tests_support/"
+        }
     },
     "authors": [
         {

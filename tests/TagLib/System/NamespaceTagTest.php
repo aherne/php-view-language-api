@@ -4,6 +4,7 @@ namespace Test\Lucinda\Templating\TagLib\System;
 
 use Lucinda\Templating\TagLib\System\NamespaceTag;
 use Lucinda\UnitTest\Result;
+use Lucinda\Templating\History\SourceDocument;
 
 final class NamespaceTagTest
 {
@@ -18,9 +19,12 @@ final class NamespaceTagTest
     {
         return new Result(
             $this->object->parse(
-                '<namespace taglib="Greeting" folder="'.dirname(__DIR__, 2).'/tags"/>
+                '<namespace taglib="Greeting" folder="' . dirname(
+                    __DIR__,
+                    3
+                ) . '/tests_config/tags"/>
 asdf'
-            )=='
+            ) == '
 asdf'
         );
     }
@@ -28,23 +32,44 @@ asdf'
 
     public function getTagLibraryPath()
     {
-        return new Result($this->object->getTagLibraryPath("Greeting")==dirname(__DIR__, 2).'/tags');
+        return new Result(
+            $this->object->getTagLibraryPath(
+                "Greeting"
+            ) == dirname(__DIR__, 3) . '/tests_config/tags'
+        );
     }
 
     public function parseRelativeFolder()
     {
-        $object = new NamespaceTag(dirname(__DIR__, 2)."/tags");
+        $object = new NamespaceTag(dirname(__DIR__, 3) . '/tests_config/tags');
         $object->parse('<namespace taglib="Greeting" folder="."/>');
-        return new Result($object->getTagLibraryPath("Greeting")==str_replace("\\", "/", realpath(dirname(__DIR__, 2)."/tags")));
+        return new Result(
+            $object->getTagLibraryPath(
+                "Greeting"
+            ) == str_replace(
+                "\\",
+                "/",
+                realpath(dirname(__DIR__, 3) . '/tests_config/tags')
+            )
+        );
     }
     public function parseDocument()
     {
-        $object = new NamespaceTag(dirname(__DIR__, 2).'/tags');
+        $object = new NamespaceTag(dirname(__DIR__, 3) . '/tests_config/tags');
         try {
-            $object->parseDocument(new \Lucinda\Templating\History\SourceDocument("line\n<namespace folder=\".\"/>", 'namespace.tpl'));
+            $object->parseDocument(
+                new SourceDocument("line\n<namespace"
+                    .
+                    " folder=\".\"/>", 'namespace.tpl')
+            );
             return new Result(false);
-        } catch (\Lucinda\Templating\ViewException $e) {
-            return new Result($e->getSourceLocation() === ['source'=>'namespace.tpl', 'line'=>2]);
+        } catch (\Lucinda\Templating\Exceptions\ViewException $e) {
+            return new Result(
+                $e->getSourceLocation() === [
+                    'source' => 'namespace.tpl',
+                    'line' => 2
+                ]
+            );
         }
     }
 }
