@@ -14,7 +14,7 @@
         "ext-SimpleXML": "*"
     },
     "require-dev": {
-        "lucinda/unit-testing": "^2.0",
+        "lucinda/unit-testing": "^3.0",
         "phpstan/phpstan": "^1.12"
     },
     "scripts": {
